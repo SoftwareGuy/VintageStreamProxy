@@ -21,7 +21,6 @@ builder.Logging.AddSimpleConsole(o => { o.SingleLine = true; o.TimestampFormat =
 var app = builder.Build();
 
 // ---- Routes -----------------------------------------------------------------
-
 // -> YouTube
 app.MapGet("/youtube/{profile?}",
            async ([FromRoute] string? profile, [FromQuery] string v, HttpContext ctx, ILogger<Program> log) =>
@@ -52,6 +51,7 @@ app.MapGet("/twitch/{profile?}",
 app.MapGet("/health", () => Results.Ok("ok"));
 
 // ---- Kickstart --------------------------------------------------------------
+await ProfileEncoderSanityCheck();
 app.Run("http://0.0.0.0:33000");
 
 // ---- Pipeline ---------------------------------------------------------------
@@ -206,6 +206,36 @@ static bool IsValidTwitchUser(string s) =>
 // ---- Profiles -------------------------------------------------------
 // Allows us to select the right profile for clients.
 
+static async Task ProfileEncoderSanityCheck() {
+    foreach (var (name, profile) in Profiles.All)
+    {
+        var psi = new ProcessStartInfo("ffmpeg") {
+            RedirectStandardOutput = true,
+            RedirectStandardError = true
+        };
+        psi.ArgumentList.Add("-hide_banner");
+        psi.ArgumentList.Add("-loglevel"); psi.ArgumentList.Add("error");
+        psi.ArgumentList.Add("-f"); psi.ArgumentList.Add("lavfi");
+        psi.ArgumentList.Add("-i"); psi.ArgumentList.Add("anullsrc=r=44100:cl=stereo");
+        psi.ArgumentList.Add("-f"); psi.ArgumentList.Add("lavfi");
+        psi.ArgumentList.Add("-i"); psi.ArgumentList.Add("color=c=black:s=320x240:r=15");
+        psi.ArgumentList.Add("-t"); psi.ArgumentList.Add("0.5");
+        foreach (var a in profile.VideoArgs)     psi.ArgumentList.Add(a);
+        foreach (var a in profile.AudioArgs)     psi.ArgumentList.Add(a);
+        foreach (var a in profile.ContainerArgs) psi.ArgumentList.Add(a);
+        psi.ArgumentList.Add("-y"); psi.ArgumentList.Add("/dev/null");
+
+        using var p = Process.Start(psi)!;
+        var stderr = await p.StandardError.ReadToEndAsync();
+        await p.WaitForExitAsync();
+
+        if (p.ExitCode != 0)
+            Console.WriteLine($"Sanity Check: Profile '{name}' failed validation:\n{stderr}");
+        else
+            Console.WriteLine($"Sanity Check: Profile '{name}' validated ✓");
+    }
+}
+
 public record Profile(
     string ContentType,
     string[] VideoArgs,
@@ -216,6 +246,7 @@ public static class Profiles
 {
     public static readonly Dictionary<string, Profile> All = new()
     {
+        // ---- Generics -------------------------------------------------------
         // Default one that should work if Windows Media Player is above version 6.4
         ["default"] = new Profile(
             ContentType: "video/x-ms-asf",
@@ -228,21 +259,21 @@ public static class Profiles
         // This is for med-low end machines
         ["potato"] = new Profile(
             ContentType: "video/mp2t",
-            VideoArgs: ["-c:v", "mpeg1video", "-b:v", "250k", "-maxrate", "300k",
-            "-bufsize", "500k", "-s", "240x180", "-r", "12", "-bf", "0"],
+            VideoArgs: ["-c:v", "mpeg1video", "-b:v", "300k", "-maxrate", "400k",
+            "-bufsize", "600k", "-s", "240x180", "-r", "24", "-bf", "0"],
             AudioArgs: ["-c:a", "mp2", "-b:a", "48k", "-ar", "22050", "-ac", "1"],
-            ContainerArgs: ["-f", "mpegts", "-muxrate", "350000"]),
+            ContainerArgs: ["-f", "mpegts", "-muxrate", "450000"]),
 
         // Really low end machines
         ["spud"] = new Profile(
             ContentType: "video/mp2t",
-            VideoArgs: ["-c:v", "mpeg1video", "-b:v", "45k", "-maxrate", "55k",
-            "-bufsize", "110k", "-s", "160x120", "-r", "10",
-            "-bf", "0", "-g", "50"],
+            VideoArgs: ["-c:v", "mpeg1video", "-b:v", "55k", "-maxrate", "70k",
+            "-bufsize", "140k", "-s", "160x120", "-r", "24",
+            "-bf", "0", "-g", "48"],
             AudioArgs: ["-c:a", "mp2", "-b:a", "24k", "-ar", "16000", "-ac", "1"],
-            ContainerArgs: ["-f", "mpegts", "-muxrate", "75000"]),
+            ContainerArgs: ["-f", "mpegts", "-muxrate", "95000"]),
 
-        // SPECIAL OPERATING SYSTEM PROFILES
+        // ---- Specific Operating Systems ---------------------------------------
 
         // ASF wrapper with universally-present codecs. Most likely to work on fresh Win98SE.
         ["win98"] = new Profile(
@@ -257,25 +288,69 @@ public static class Profiles
         ["mpeg1"] = new Profile(
             ContentType: "video/mpeg",
             VideoArgs: ["-c:v", "mpeg1video", "-b:v", "800k", "-maxrate", "1000k",
-            "-bufsize", "1500k", "-s", "320x240", "-r", "15", "-bf", "0"],
+            "-bufsize", "1500k", "-s", "320x240", "-r", "24", "-bf", "0"],
             AudioArgs: ["-c:a", "mp2", "-b:a", "96k", "-ar", "44100", "-ac", "2"],
-            ContainerArgs: ["-f", "mpeg"]),  // NB: "mpeg" not "mpegts" — program stream
+            ContainerArgs: ["-f", "mpeg"]),
+
+        // ---- Radio Mode -------------------------------------------------------
 
         // In case some people want to listen to ASMR or VTubers do VTuber things
         ["radio"] = new Profile(
             ContentType: "audio/mpeg",
             VideoArgs: ["-vn"],
-            AudioArgs: ["-c:a", "mp2", "-b:a", "64k", "-ar", "22050", "-ac", "2"],
+            AudioArgs: ["-c:a", "mp2", "-b:a", "96k", "-ar", "22050", "-ac", "2"],
             ContainerArgs: ["-f", "mpegts", "-muxrate", "80000"]),
 
+        // Standard radio for win98
         ["radio_win98"] = new Profile(
             ContentType: "video/x-ms-asf",  // Yes, video/. ASF treats audio-only as a degenerate case.
+            VideoArgs: ["-vn"],
+            AudioArgs: ["-c:a", "libmp3lame", "-b:a", "64k", "-ar", "44100", "-ac", "2"],
+            ContainerArgs: ["-f", "asf", "-packetsize", "3200",
+            "-fflags", "+flush_packets", "-flush_packets", "1"]),
+
+        // High quality radio
+        ["radio_win98hq"] = new Profile(
+            ContentType: "video/x-ms-asf",
             VideoArgs: ["-vn"],
             AudioArgs: ["-c:a", "libmp3lame", "-b:a", "96k", "-ar", "44100", "-ac", "2"],
             ContainerArgs: ["-f", "asf", "-packetsize", "3200",
             "-fflags", "+flush_packets", "-flush_packets", "1"]),
 
-        // TRULY CURSED PROFILES
+        // Phone call from 1996
+        ["radio_phone"] = new Profile(
+            ContentType: "video/x-ms-asf",
+            VideoArgs: ["-vn"],
+            AudioArgs: ["-c:a", "libmp3lame", "-b:a", "24k", "-ar", "8000", "-ac", "1",
+            "-af", "lowpass=f=3400,highpass=f=300"],
+            ContainerArgs: ["-f", "asf", "-packetsize", "3200",
+            "-fflags", "+flush_packets", "-flush_packets", "1"]),
+
+        // GSM Phone Call, aka "Mobile phone call in a tunnel, 1998"
+        ["radio_gsm"] = new Profile(
+            ContentType: "video/x-ms-asf",
+            VideoArgs: ["-vn"],
+            AudioArgs: ["-c:a", "gsm_ms", "-b:a", "13k", "-ar", "8000", "-ac", "1"],
+            ContainerArgs: ["-f", "asf", "-packetsize", "3200",
+            "-fflags", "+flush_packets", "-flush_packets", "1"]),
+
+        // IMA ADPCM, aka "Sound recorder" voice memo, badly
+        ["radio_imadpcm"] = new Profile(
+            ContentType: "video/x-ms-asf",
+            VideoArgs: ["-vn"],
+            AudioArgs: ["-c:a", "adpcm_ima_wav", "-ar", "22050", "-ac", "1"],
+            ContainerArgs: ["-f", "asf", "-packetsize", "3200",
+            "-fflags", "+flush_packets", "-flush_packets", "1"]),
+
+        // MS ADPCM, aka "Educational CD-ROM narration, 1995"
+        ["radio_msadpcm"] = new Profile(
+            ContentType: "video/x-ms-asf",
+            VideoArgs: ["-vn"],
+            AudioArgs: ["-c:a", "adpcm_ms", "-ar", "11025", "-ac", "1"],
+            ContainerArgs: ["-f", "asf", "-packetsize", "3200",
+            "-fflags", "+flush_packets", "-flush_packets", "1"]),
+
+        // ---- Cursed Stuff ---------------------------------------------------
 
         // Win3.1 / WfW 3.11 — Cinepak AVI for MPlayer / Media Player 1.x
         // Used for FILE serving, not streaming. Render-to-disk then HTTP GET.
@@ -284,6 +359,13 @@ public static class Profiles
             VideoArgs: ["-c:v", "cinepak", "-b:v", "350k", "-s", "240x180",
             "-r", "12", "-bf", "0"],
             AudioArgs: ["-c:a", "pcm_u8", "-ar", "22050", "-ac", "1"],
+            ContainerArgs: ["-f", "avi"]),
+
+        // OS/2 Warp 4. File serving profile only. No, do not ask about this.
+        ["os2_warp4"] = new Profile(
+            ContentType: "video/x-msvideo",
+            VideoArgs: ["-c:v", "cinepak", "-b:v", "500k", "-s", "320x240", "-r", "12", "-bf", "0"],
+            AudioArgs: ["-c:a", "pcm_mulaw", "-ar", "22050", "-ac", "1"],
             ContainerArgs: ["-f", "avi"]),
     };
 }
