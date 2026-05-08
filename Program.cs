@@ -386,7 +386,6 @@ public static class Profiles
             "-vf", "scale=176:132:flags=neighbor"],  // pixelly downscale
             AudioArgs: ["-c:a", "libmp3lame", "-b:a", "16k", "-ar", "11025", "-ac", "1",
             "-filter_complex", "lowpass=f=2800,highpass=f=200,volume=0.95,anoisesrc=color=pink:amplitude=0.005[n];[a][n]amix"],
-
             ContainerArgs: ["-f", "asf", "-packetsize", "3200",
             "-fflags", "+flush_packets", "-flush_packets", "1"],
             IsRealMedia: true),
