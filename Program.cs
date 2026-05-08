@@ -51,6 +51,7 @@ app.MapGet("/twitch/{profile?}",
 app.MapGet("/health", () => Results.Ok("ok"));
 
 // ---- Kickstart --------------------------------------------------------------
+Console.WriteLine("VintageStreamProxy is starting up...");
 await ProfileEncoderSanityCheck();
 app.Run("http://0.0.0.0:33000");
 
@@ -367,5 +368,20 @@ public static class Profiles
             VideoArgs: ["-c:v", "cinepak", "-b:v", "500k", "-s", "320x240", "-r", "12", "-bf", "0"],
             AudioArgs: ["-c:a", "pcm_mulaw", "-ar", "22050", "-ac", "1"],
             ContainerArgs: ["-f", "avi"]),
+
+        // Faithful recreation of the dialup RealVideo experience without
+        // requiring impossible codecs. The character was in the constraints,
+        // not the codec.
+        ["realmedia"] = new Profile(
+            ContentType: "video/x-ms-asf",
+            VideoArgs: ["-c:v", "msmpeg4v2",
+            "-b:v", "80k", "-maxrate", "100k", "-bufsize", "200k",
+            "-s", "176x132", "-r", "8",
+            "-bf", "0", "-g", "16",  // keyframe every 2 sec at 8fps
+            "-vf", "scale=176:132:flags=neighbor"],  // pixelly downscale
+            AudioArgs: ["-c:a", "libmp3lame", "-b:a", "16k", "-ar", "11025", "-ac", "1",
+            "-af", "lowpass=f=2800,highpass=f=200"],
+            ContainerArgs: ["-f", "asf", "-packetsize", "3200",
+            "-fflags", "+flush_packets", "-flush_packets", "1"]),
     };
 }
