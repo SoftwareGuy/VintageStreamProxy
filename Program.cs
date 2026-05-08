@@ -152,7 +152,8 @@ static Process ffmpegBootstrap(string inputUrl, ILogger log, Profile profile, bo
 
     // --- Input ---
     psi.ArgumentList.Add("-hide_banner");
-    psi.ArgumentList.Add("-loglevel"); psi.ArgumentList.Add("warning");
+    psi.ArgumentList.Add("-loglevel");
+    psi.ArgumentList.Add("warning");
 
     // Pace input at native frame rate (smoother live)
     // Only specify this if we're not on a twitch endpoint or we
@@ -188,7 +189,10 @@ static Process ffmpegBootstrap(string inputUrl, ILogger log, Profile profile, bo
             while ((line = await p.StandardError.ReadLineAsync()) != null)
                 log.LogDebug("ffmpeg: {Line}", line);
         }
-        catch { /* process ended */ }
+        catch {
+            /* process ended */
+            log.LogInformation("ffmpeg apparently exited.");
+        }
     });
 
     return p;
@@ -241,7 +245,8 @@ public record Profile(
     string ContentType,
     string[] VideoArgs,
     string[] AudioArgs,
-    string[] ContainerArgs);
+    string[] ContainerArgs,
+    bool IsRealMedia = false);
 
 public static class Profiles
 {
@@ -380,8 +385,10 @@ public static class Profiles
             "-bf", "0", "-g", "16",  // keyframe every 2 sec at 8fps
             "-vf", "scale=176:132:flags=neighbor"],  // pixelly downscale
             AudioArgs: ["-c:a", "libmp3lame", "-b:a", "16k", "-ar", "11025", "-ac", "1",
-            "-af", "lowpass=f=2800,highpass=f=200"],
+            "-filter_complex", "lowpass=f=2800,highpass=f=200,volume=0.95,anoisesrc=color=pink:amplitude=0.005[n];[a][n]amix"],
+
             ContainerArgs: ["-f", "asf", "-packetsize", "3200",
-            "-fflags", "+flush_packets", "-flush_packets", "1"]),
+            "-fflags", "+flush_packets", "-flush_packets", "1"],
+            IsRealMedia: true),
     };
 }

@@ -50,7 +50,7 @@ Stay away from these. These are cursed and give both Claude and I nightmares. If
 - **RealMedia?!**
   This is actually a joke profile, but as Claude puts it: *This isn't actually RealMedia. RealMedia codecs are patent-encumbered and unencodable in modern open-source software. This profile recreates the experience of RealVideo content circa 2001 (postage-stamp resolution, 8 fps, telephony-bandwidth audio) using MS-MPEG4v2 in ASF — formats your retro Win9x box can actually decode. The vibe is faithful even if the bits aren't.*
 
-- **MS GSM Codec**
+- **MS GSM Codec:**
   This codec is like wannabe ASMR but it's not ASMR but it actually is. Seriously. I haven't tested it on any specific streams but I tried it on some music and what a... cursed - if that's even the right word - experience.
 
 ## The Cursed Rating
@@ -67,4 +67,14 @@ Claude wanted me to do this, so here we go...
 | radio_gsm         | Phone call or ASMR in a tunnel, 1998     | ★★★★☆        |
 | realmedia (audio) | Streaming an interview over dialup, 2001 | ★★★☆☆        |
 
-Thanks Claude.
+Claude also comments on the RealMedia format: The realmedia profile sits in an interesting middle spot — it's not as audibly bad as GSM, but the *whole package* (postage-stamp video plus thin audio plus the framerate) creates a more deeply uncanny period-accurate experience than any pure-audio profile.
+
+## But but I really want to play streams using RealPlayer...
+
+Claude chimes in...
+
+*If you actually want RealPlayer 8 to play the content, you'll need genuine RealMedia files, which this proxy cannot produce. RealPlayer was a closed ecosystem that only played its own format — it would refuse the ASF streams this proxy generates. The `realmedia` profile recreates the visual and audio character of dialup-era RealVideo using formats Win98's WMP can actually decode. If you really need Real format files, you'll need vintage RealProducer running in a VM, and that's a project unto itself.*
+
+tl;dr: No.
+
+

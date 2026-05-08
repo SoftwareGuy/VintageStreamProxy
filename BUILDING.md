@@ -33,5 +33,3 @@ dotnet build
 ## What next?
 
 Go back to the readme and continue from the "Running" subsection.
-
-
