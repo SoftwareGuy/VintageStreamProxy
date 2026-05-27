@@ -99,7 +99,7 @@ If this project allows you to pop a retro machine on your bench with a CRT and a
 - `Stderr` landmine: If you don't drain that stderr (standard error) buffer, the shitter gets clogged and things just break. Odd, but that's a thing.
 - MPEG-TS is post WMV9: I thought some MPEG stuff would be older than Windows Media Video, but apparently not. I do know MPEG-2 video formats were used on DVD, so maybe Windows 98 was a little behind the times.
 - Some profiles such as the radio formats were a pain in the ass. Some ADPCM and related codecs do not accept or work as intended if you specify a bitrate. You have to just specify the frequency and let it do the math - this bit me on the ass and also tripped up Claude until we dug deeper.
-- Top level statements in C# are interesting to work with. I'm not a fan of "one file does all as I'm more used to the traditional format - namespace and classes per file, files in folders (core stuff in `Core`, etc). However, it's good to try new things.
+- Top level statements in C# are interesting to work with. I'm not a fan of "one file does all" as I'm more used to the traditional format - namespace and classes per file, files in folders (core stuff in `Core`, etc). However, it's good to try new things.
 
 ## What next?
 
