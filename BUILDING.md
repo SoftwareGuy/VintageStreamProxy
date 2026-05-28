@@ -16,7 +16,7 @@ git clone https://github.com/SoftwareGuy/VintageStreamProxy
 (watch as git go brrrr)
 ```
 
-2. Change directory and run dotnet build.The build process should then complete after a little bit of waiting:
+2. Change directory and run dotnet build. The build process should then complete after a little bit of waiting:
 
 ```
 # Assuming you're in /home/user at the moment
@@ -35,4 +35,4 @@ Then download a release and use that instead.
 
 ## What next?
 
-Go back to the [[README.md]](readme) and continue from the "Running" subsection.
+Go back to the [README.md](readme) and continue from the "Running" subsection.
