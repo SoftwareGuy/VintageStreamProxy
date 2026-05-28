@@ -20,14 +20,14 @@ A old machine can't play Full HD 1080p60 content - it might dream it could, but 
 ## Compatibility
 
 - Confirmed working on real hardware with a fresh Windows 98SE (installed by Windows 9x QuickInstall project), Windows Media Player 6.4 and Internet Explorer 6 SP1 connected via a 100Mbps LAN adapter.
-- Confirmed working on Windows NT 4.0 (Service Pack 6) with Internet Explorer 5 and Windows Media Player 6
+- Confirmed working on Windows NT 4.0 (Service Pack 6) with Internet Explorer 5 and Windows Media Player 6.
 - Windows 3.1 unfortunately won't be able to join us for the ride, it's too old and has no concept of HTTP media streaming. Windows 95 untested. OS/2? Yeah no, sorry buddy.
 
 ## Quickstart
 
 ### Building
 
-Bulding VinageStreamProxy is fairly easy. Please follow the [BUILDING.md] file's instructions.
+Bulding VinageStreamProxy is fairly easy. Please follow the [[BUILDING.md]] file's instructions.
 
 ### Running
 
@@ -35,7 +35,7 @@ Bulding VinageStreamProxy is fairly easy. Please follow the [BUILDING.md] file's
 
 There's two ways to run VintageStreamProxy. 
 
-1. **Easy Mode:** You can simply download a release, unpack and run it in the terminal. I've built the executable as a "self contained" release - no need for the NET 8.0 runtime as it's included.
+1. **Easy Mode:** You can simply download a release, unpack and run it in the terminal. I've built the executable as a "self contained" release - no need for the NET runtime as it's included.
 
 2. Not-So-Easy Mode: In the directory you cloned the repository to - and you followed the steps in the Building section above - run `dotnet run`. For example:  
 
