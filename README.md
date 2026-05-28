@@ -27,7 +27,7 @@ A old machine can't play Full HD 1080p60 content - it might dream it could, but 
 
 ### Building
 
-Bulding VinageStreamProxy is fairly easy. Please follow the [[BUILDING.md]](building instructions).
+Bulding VinageStreamProxy is fairly easy. Please follow the [building instructions](BUILDING.md)
 
 ### Running
 
