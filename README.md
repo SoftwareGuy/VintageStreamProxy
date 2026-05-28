@@ -1,10 +1,14 @@
 ## VintageStreamProxy
+[![Ko-Fi](https://img.shields.io/badge/Donate-Ko--Fi-red)](https://ko-fi.com/coburn) 
+[![PayPal](https://img.shields.io/badge/Donate-PayPal-blue)](https://paypal.me/coburn64) 
+[![GitHub issues](https://img.shields.io/github/issues/SoftwareGuy/Ignorance.svg)](https://github.com/SoftwareGuy/Ignorance/issues)
+[![MIT Licensed](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 ### What is this?
 
 *A programmer and a Claude instance drove down the synthwave highway, a Pentium II as the passenger and FFMPEG on the radio...* 
 
-This is a video transcoding "proxy" application that sits on a Linux machine, transcoding YouTube and Twitch content for old/vintage machines to be easily digestible. By utilizing the power of NET 8.0, yt-dlp and FFMPEG, retro computers can now playback modern day videos, streamed from YouTube or Twitch.
+This is a video transcoding "proxy" application that sits on a Linux machine, transcoding YouTube and Twitch content for old/vintage machines to be easily digestible. By utilizing the power of NET Core, yt-dlp and FFMPEG, retro computers can now playback modern day videos, streamed from YouTube or Twitch.
 
 **Tested and confirmed working with Windows 98SE and Windows Media Player 6.4!**
 
@@ -16,19 +20,19 @@ A old machine can't play Full HD 1080p60 content - it might dream it could, but 
 
 ## Compatibility
 
-Confirmed working on real hardware with a fresh Windows 98SE (installed by Windows 9x QuickInstall project), Windows Media Player 6.4 and Internet Explorer 6 SP1 connected via a 100Mbps LAN adapter.
-
-Windows 3.1 unfortunately won't be able to join us for the ride, it's too old and has no concept of HTTP media streaming. Windows 95 untested.
+- Confirmed working on real hardware with a fresh Windows 98SE (installed by Windows 9x QuickInstall project), Windows Media Player 6.4 and Internet Explorer 6 SP1 connected via a 100Mbps LAN adapter.
+- Confirmed working on Windows NT 4.0 (Service Pack 6) with Internet Explorer 5 and Windows Media Player 6
+- Windows 3.1 unfortunately won't be able to join us for the ride, it's too old and has no concept of HTTP media streaming. Windows 95 untested. OS/2? Yeah no, sorry buddy.
 
 ## Quickstart
 
 ### Building
 
-Bulding VinageStreamProxy is fairly easy. Please follow the BUILDING.md file's instructions.
+Bulding VinageStreamProxy is fairly easy. Please follow the [BUILDING.md] file's instructions.
 
 ### Running
 
-**IMPORTANT:** VintageStreamProxy requires `yt-dlp` and `ffmpeg` to be installed. You may need to install a "restricted codecs" version of ffmpeg if your Linux distro does weird packaging. Under Arch Linux and related derivatives, you can simply do `pacman -Sy yt-dlp ffmpeg` and all dependencies will be satisified.
+**IMPORTANT:** VintageStreamProxy requires `yt-dlp` and `ffmpeg` to be installed. You may need to install a "restricted codecs" version of ffmpeg if your Linux distro does weird packaging. Under Arch Linux and related derivatives, you can simply do `pacman -Sy yt-dlp ffmpeg` and all dependencies will be satisfied. On Debian/Ubuntu, you can try `sudo apt install yt-dlp ffmpeg`. Or download binaries yourself and stick them in the PATH.
 
 There's two ways to run VintageStreamProxy. 
 
@@ -38,7 +42,7 @@ There's two ways to run VintageStreamProxy.
 
 ```
 cd /home/user/Dev/VintageStreamProxy
-dotnet run
+dotnet run -c Release
 (...)
 ```
 
@@ -48,12 +52,12 @@ Let the application do startup tasks and complete sanity checks for profile enco
 
 **IMPORTANT:** Do **not** expose VintageStreamProxy to the outside world. It listens on all interfaces by default, which means if your computer is exposed to the internet directly... then people might be able to abuse it and waste resources. You can change this to a local IP in the code or simply just shield access to port 33000 from the outside world in that case.
 
-Once VintageStreamProxy is running and sanity checks pass, make sure your old machine has a *working LAN connection*, in the sense that it can talk to your network. Ping the gateway (for example, `192.168.1.1`) from the machine - if you get successful replies then this will likely work.
+Once you have VintageStreamProxy up and running and sanity checks pass, make sure your old machine has a *working LAN connection*, in the sense that it can talk to your network. Ping the gateway (for example, `192.168.1.1`) from the machine - if you get successful replies then this will likely work.
 
 Ensure you open port 33000 on any firewall software you may be running on the host. Then use one of the two options shown below, assuming your machine is at `192.168.100.50`...
 
 - `http://192.168.100.50:33000/youtube?v=dQw4w9WgXcQ` - grab the video with that ID and pass it back using "default" profile.
-- `http://192.168.100.50:33000/twitch?user=STREAMER_NAME_HERE` - where **STREAMER_NAME_HERE** could be coburn64, retroswim, fractalmindmike, etc...)
+- `http://192.168.100.50:33000/twitch?user=STREAMER_NAME_HERE` - where **STREAMER_NAME_HERE** could be `coburn64`, `retroswim`, `fractalmindmike`, etc...)
 
 Without the profile portion of the string, VintageStreamProxy will transcode the stream using the default profile which this may or may not work with your video player. To use a profile, try one of the following:
 
@@ -62,7 +66,7 @@ Without the profile portion of the string, VintageStreamProxy will transcode the
 
 See Profiles (below) for the list of built-in profiles you can choose. If one is invalid, you'll get an error and need to pick a valid one.
 
-For laughs, you can also change the IP address in the above examples to `localhost` as well. This allows you to see what a vTuber would look like if they were back in the 90s.
+For laughs, you can also change the IP address in the above examples to `localhost` as well, then use VLC/mpv/Haruna/etc to watch the transcoded stream. This allows you to see what a vTuber would look like if they were back in the 90s.
 
 ## Profiles
 
@@ -70,7 +74,7 @@ There are a lot of built-in profiles, most of which are MPEG or Microsoft's ASF 
 
 Originally, I was going to include the list here but after some thought, I moved it to [[PROFILES.md]] - so take a look at that file.
 
-As VintageStreamProxy was developed mostly for use with Windows Media Player, please give me some slack. And yes, RealPlayer can come along for the ride, eventually.
+As VintageStreamProxy was developed mostly for use with Windows Media Player, please give me some slack. RealPlayer is supported-ish. Read the profiles for more information.
 
 ## Was this made with AI?
 
@@ -104,3 +108,5 @@ If this project allows you to pop a retro machine on your bench with a CRT and a
 ## What next?
 
 This is not the end of the journey. Stay tuned for future updates...
+
+...and bug fixes. Yeah - we're not done yet.
