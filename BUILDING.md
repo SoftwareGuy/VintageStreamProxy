@@ -35,4 +35,4 @@ Then download a release and use that instead.
 
 ## What next?
 
-Go back to the [README.md](readme) and continue from the "Running" subsection.
+Go back to the [readme](README.md) and continue from the "Running" subsection.
