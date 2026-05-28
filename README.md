@@ -1,7 +1,6 @@
 ## VintageStreamProxy
 [![Ko-Fi](https://img.shields.io/badge/Donate-Ko--Fi-red)](https://ko-fi.com/coburn) 
 [![PayPal](https://img.shields.io/badge/Donate-PayPal-blue)](https://paypal.me/coburn64) 
-[![GitHub issues](https://img.shields.io/github/issues/SoftwareGuy/Ignorance.svg)](https://github.com/SoftwareGuy/Ignorance/issues)
 [![MIT Licensed](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 ### What is this?
