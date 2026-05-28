@@ -8,7 +8,9 @@
 *A programmer and a Claude instance drove down the synthwave highway, a Pentium II as the passenger and FFMPEG on the radio...* 
 
 <div align="center">
-[![VintageStreamProxy in action](https://img.youtube.com/vi/ffc8Kgpi8z0/maxresdefault.jpg)](https://www.youtube.com/watch?v=ffc8Kgpi8z0)
+    <a href="http://www.youtube.com/watch?feature=player_embedded&v=ffc8Kgpi8z0" target="_blank">
+    <img src="http://img.youtube.com/vi/ffc8Kgpi8z0/mqdefault.jpg" alt="Watch the video" width="240" height="180" border="10" />
+    </a>
 </div>
 
 This is a video transcoding "proxy" application that sits on a Linux machine, transcoding YouTube and Twitch content for old/vintage machines to be easily digestible. By utilizing the power of NET Core, yt-dlp and FFMPEG, retro computers can now playback modern day videos, streamed from YouTube or Twitch.
